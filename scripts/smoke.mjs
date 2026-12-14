@@ -14,6 +14,8 @@ const server = spawn(process.execPath, [
   "scripts/with-app-env.mjs",
   "vite",
   "dev",
+  // The bundled config loader can stall on Windows before the server starts.
+  ...(process.platform === "win32" ? ["--configLoader", "runner"] : []),
   "--host",
   "127.0.0.1",
   "--port",
