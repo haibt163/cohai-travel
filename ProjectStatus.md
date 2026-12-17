@@ -1,5 +1,17 @@
 # Cô Hai Travel — project status
 
+## Current checkpoint — 14 December 2026
+
+- **VERIFIED.** The clean checkout fast-forwarded to `6132f92` (PR #33). [CI](https://github.com/haibt163/cohai-travel/actions/runs/46106163454) and the [production deployment record](https://github.com/haibt163/cohai-travel/deployments/activity_log?environment=Production) report success for that commit.
+- **VERIFIED.** Chromium at 390 and 1280 px loaded the public home, English journeys and destinations. Sampled routes showed no page overflow or broken loaded images. The accented brand appears in the home title.
+- **VERIFIED.** Local `test:domain`, `typecheck`, `lint` and `build` passed. Lint printed four warnings and the booking integration ran on disposable PGlite. See CI above for the PostgreSQL gate.
+- **VERIFIED on fix branch.** Windows smoke previously timed out before Vite bound the port. The isolated Windows runner fix passed all seven HTTP checks and all 13 disposable PGlite migrations.
+- **UNVERIFIED.** The PR #33 preview redirects to Vercel sign-in. Preview visuals and current private environment settings require Vercel access.
+- **Owner decision.** Booking launch and production Google/X sign-in remain deferred.
+- **Governance.** The Senior Engineer and Project Owner lanes are defined in [Engineering Governance](docs/ENGINEERING_GOVERNANCE.md).
+
+The November baseline and evidence below are historical.
+
 Last updated: 22 November 2026 (`main` @ `7fb314d`, merge of PR #31; CI run 41773823338; 4 November evidence retained below).
 
 ## Executive status
@@ -10,7 +22,7 @@ P1 includes crawlable bilingual routing, locale-aware metadata, operational visi
 
 Repository and CI evidence does **not** prove the live Vercel preview's desktop/iPhone appearance or the Owner's Vercel environment-variable values. The Owner has closed the native Vietnamese review and Google Search Console items by decision on 4 November 2026; this document does not claim an independent native-speaker review or a fresh Search Console inspection.
 
-## Current engineering governance
+## Engineering governance recorded on 22 November
 
 The Project Owner adopted a single harness-neutral standard in `docs/ENGINEERING_GOVERNANCE.md` on 22 November 2026. Any harness may serve as Main Engineer; every change uses a pull request from a sub-branch; only the Owner's approval on record authorizes a merge; Chief Engineer review is advisory; the Owner chooses two-lane or three-lane mode per task. The earlier three-role and merge-executor model is superseded.
 
@@ -209,7 +221,7 @@ A change is called **fixed** only after the relevant execution evidence exists. 
 
 ## Engineering execution rule
 
-Use `docs/AI_ENGINEERING_WORKFLOW.md`. Inspect actual code/error first; choose the appropriate Main Engineer lane; make the smallest safe change; execute validation; inspect the actual result; produce a durable handoff; then stop once verified. Diagnose only until evidence is sufficient. Do not enter redundant diagnostic loops or present predicted behavior as a passing build, lint, test, deployment or integration result.
+Follow `docs/AI_ENGINEERING_WORKFLOW.md`. The Senior Engineer inspects the code and observed error, selects the task type, makes the smallest safe change, and checks the actual result. Record the verification and handoff. Diagnose only until evidence is sufficient. Do not enter redundant diagnostic loops or present predicted behavior as a passing build, lint, test, deployment or integration result.
 
 ## Product boundaries
 
