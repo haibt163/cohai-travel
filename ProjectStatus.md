@@ -1,5 +1,13 @@
 # Cô Hai Travel — project status
 
+## Technical SEO follow-up — 18 December 2026 (proposed PR)
+
+- **VERIFIED, Search Console export dated 17 December:** 38 discovered-but-not-indexed URLs, comprising all 37 Vietnamese sitemap pages and `/en/stays`. Recorded inspections for `/vn` and `/vn/tours` had no referring sitemap or page; `/en/stays` listed the sitemap and duplicate-host referrers. The reports are not live Googlebot tests.
+- **VERIFIED, public HTTP audit:** `/`, `/en`, `/vn`, `/vn/tours` and `/en/stays` returned 200 with canonical metadata; robots allowed production crawling; the sitemap contained 74 canonical URLs, including all 38 reported URLs. The locale switch was a script-driven button, and the domain root lacked WebSite schema. The WWW and Vercel aliases served 200 copies with apex canonicals; legacy `/tours` also returned 200 without a canonical.
+- **Proposed change:** crawlable reciprocal language navigation preserving query/fragment; root locale derived from pathname; consistent domain-level WebSite schema on root and localized homepages; root journey links target the canonical English route. Extend existing SEO unit and server-route smoke tests. Sitemap, robots, auth, bookings, database, and production configuration remain unchanged.
+- **VERIFIED, sandbox (Node 24, commit archive plus proposed patch):** `npm ci` installed 418 packages; `test:domain` passed 26/26 script tests and 20/20 TypeScript tests (including 10/10 SEO), with PGLite logic-only booking integration PASS; `typecheck`, `lint` (0 errors, 4 existing warnings), `test:smoke` and `build` exited 0. Smoke returned 200 for 13 public route requests and verified 74 reciprocal sitemap entries, robots and migration bootstrap. Build skipped database migration because no production database URL was supplied. GitHub CI with real PostgreSQL and deployment remain pending.
+- **UNVERIFIED:** cause of Google's indexing decisions, rollout and post-deploy Search Console status. Consider consolidating duplicate-host configuration and remaining legacy public routes separately after confirming access and preferred behavior. After deployment, use live URL inspection and request indexing of priority URLs; monitor progress rather than repeatedly resubmitting.
+
 ## Current checkpoint — 14 December 2026
 
 - **VERIFIED.** The clean checkout fast-forwarded to `6132f92` (PR #33). [CI](https://github.com/haibt163/cohai-travel/actions/runs/46106163454) and the [production deployment record](https://github.com/haibt163/cohai-travel/deployments/activity_log?environment=Production) report success for that commit.
