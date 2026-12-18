@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildSeoHead, resolveSiteUrl, SITE_NAME } from "./seo.ts";
+import { buildSeoHead, buildWebsiteScripts, localizedHref, resolveSiteUrl, SITE_NAME } from "./seo.ts";
 
 test("production never falls back to localhost", () => {
   assert.equal(resolveSiteUrl(undefined, false), undefined);
@@ -62,4 +62,42 @@ test("SEO metadata declares the accented site name", () => {
   assert.ok(head.meta.some(
     (meta) => "property" in meta && meta.property === "og:site_name" && meta.content === SITE_NAME,
   ));
+});
+
+test("homepage WebSite schema identifies the domain root, not a locale subdirectory", () => {
+  const scripts = buildWebsiteScripts("https://cohaitravel.com");
+  assert.equal(scripts.length, 1);
+  assert.equal(scripts[0].type, "application/ld+json");
+  assert.deepEqual(JSON.parse(scripts[0].children), {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Cô Hai Travel",
+    alternateName: "cohaitravel.com",
+    url: "https://cohaitravel.com/",
+  });
+  assert.deepEqual(buildWebsiteScripts(undefined), []);
+});
+
+test("Vietnamese pages are self-canonical and point to both language equivalents", () => {
+  const head = buildSeoHead("https://cohaitravel.com", {
+    title: "Hành trình | Cô Hai Travel",
+    pathname: "/vn/tours",
+    locale: "vn",
+    alternatePathname: (locale) => `/${locale}/tours`,
+  });
+  assert.deepEqual(head.links, [
+    { rel: "canonical", href: "https://cohaitravel.com/vn/tours" },
+    { rel: "alternate", hrefLang: "en", href: "https://cohaitravel.com/en/tours" },
+    { rel: "alternate", hrefLang: "vi", href: "https://cohaitravel.com/vn/tours" },
+    { rel: "alternate", hrefLang: "x-default", href: "https://cohaitravel.com/en/tours" },
+  ]);
+});
+
+test("crawlable language URLs preserve the path, query and fragment", () => {
+  assert.equal(localizedHref("/", "", "", "vn"), "/vn");
+  assert.equal(localizedHref("/en/stays", "", "", "vn"), "/vn/stays");
+  assert.equal(localizedHref("/vn/tours/", "?chapter=nature", "details", "en"),
+    "/en/tours?chapter=nature#details");
+  assert.equal(localizedHref("/vn/tours", "", "#details", "en"), "/en/tours#details");
+  assert.equal(localizedHref("/tours", "?chapter=beach", "", "vn"), "/vn/tours?chapter=beach");
 });

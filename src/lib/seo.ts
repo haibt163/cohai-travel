@@ -6,6 +6,14 @@ export type SeoLocale = "en" | "vn";
 
 type SeoLink = { rel: string; href: string; hrefLang?: string };
 
+/** Build a real, crawlable link to the equivalent route in the other language. */
+export function localizedHref(pathname: string, search: string, hash: string, locale: SeoLocale): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const rest = segments[0] === "en" || segments[0] === "vn" ? segments.slice(1) : segments;
+  const fragment = hash ? (hash.startsWith("#") ? hash : "#" + hash) : "";
+  return `/${locale}${rest.length ? `/${rest.join("/")}` : ""}${search}${fragment}`;
+}
+
 const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
 
 /**
@@ -49,6 +57,21 @@ function joinUrl(siteUrl: string, pathname: string): string {
 export function absoluteUrl(pathname: string): string | undefined {
   const siteUrl = getSiteUrl();
   return siteUrl ? joinUrl(siteUrl, pathname) : undefined;
+}
+
+/** Google uses one site name for the entire domain, not one per locale. */
+export function buildWebsiteScripts(siteUrl: string | undefined) {
+  if (!siteUrl) return [];
+  return [{
+    type: "application/ld+json",
+    children: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      alternateName: "cohaitravel.com",
+      url: joinUrl(siteUrl, "/"),
+    }),
+  }];
 }
 
 type SeoArgs = {

@@ -4,15 +4,15 @@ import { useI18n } from "@/lib/locale";
 import { Cover } from "@/components/cover";
 import { SearchBox } from "@/components/search-box";
 import { TourCard } from "@/components/tour-card";
-import { seoHead } from "@/lib/seo";
+import { buildWebsiteScripts, getSiteUrl, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
     const tours = await listTours({ data: {} });
     return { tours };
   },
-  head: () =>
-    seoHead({
+  head: () => ({
+    ...seoHead({
       title: "Cô Hai Travel | Private journeys in Vietnam, Cambodia and Thailand",
       description:
         "Plan considered private journeys through Vietnam and its neighbours, with live departures and prices in Australian dollars.",
@@ -21,6 +21,8 @@ export const Route = createFileRoute("/")({
       alternatePathname: (locale) => "/" + locale,
       image: "/media/hero-halong.jpg",
     }),
+    scripts: buildWebsiteScripts(getSiteUrl()),
+  }),
   component: Home,
 });
 
@@ -57,7 +59,8 @@ function Home() {
           {chapters.map((ch) => (
             <Link
               key={ch.key}
-              to="/tours"
+              to="/$locale/tours"
+              params={{ locale: "en" }}
               search={{ chapter: ch.key }}
               className="group relative block aspect-portrait overflow-hidden rounded-xl"
             >
@@ -79,7 +82,7 @@ function Home() {
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <div className="mb-6 flex items-end justify-between">
           <h2 className="font-display text-3xl">{t("journeys")}</h2>
-          <Link to="/tours" className="text-sm text-accent">
+          <Link to="/$locale/tours" params={{ locale: "en" }} className="text-sm text-accent">
             {t("allJourneys")}
           </Link>
         </div>

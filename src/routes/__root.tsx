@@ -23,7 +23,7 @@ const fetchSessionUser = createServerFn({ method: "GET" }).handler(async () => {
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => ({
     sessionUser: await fetchSessionUser(),
-    locale: localeFromPathname(location.publicHref || location.href),
+    locale: localeFromPathname(location.pathname),
   }),
   head: () => ({
     meta: [
